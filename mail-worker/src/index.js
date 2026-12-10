@@ -9,6 +9,16 @@ import analysisService from './service/analysis-service';
 import { handleWsUpgrade } from './websocket/connect';
 import proxyService from './service/proxy-service';
 export { MailHub } from './websocket/hub'; // Durable Object 必须从 Worker 入口导出
+
+async function runMaintenance(env) {
+	await verifyRecordService.clearRecord({ env });
+	await userService.resetDaySendCount({ env });
+	await emailService.completeReceiveAll({ env });
+	await emailService.autoClean({ env });
+	await analysisService.refreshEchartsCache({ env });
+	await oauthService.clearNoBindOathUser({ env });
+}
+
 export default {
 	 async fetch(req, env, ctx) {
 
@@ -44,17 +54,19 @@ export default {
 		return env.assets.fetch(req);
 	},
 	email: email,
-	async scheduled(c, env, ctx) {
-		if (c.cron === '*/30 * * * *') {
-			await analysisService.refreshEchartsCache({ env })
-			return;
+	 async queue(batch, env) {
+		for (const message of batch.messages) {
+			if (message.body?.type !== 'cloud-mail.maintenance') {
+				message.ack();
+				continue;
+			}
+			try {
+				await runMaintenance(env);
+				message.ack();
+			} catch (error) {
+				console.error('cloud-mail maintenance failed', error);
+				message.retry();
+			}
 		}
-
-		await verifyRecordService.clearRecord({ env })
-		await userService.resetDaySendCount({ env })
-		await emailService.completeReceiveAll({ env })
-		await emailService.autoClean({ env })
-		await analysisService.refreshEchartsCache({ env })
-		await oauthService.clearNoBindOathUser({ env })
 	},
 };
