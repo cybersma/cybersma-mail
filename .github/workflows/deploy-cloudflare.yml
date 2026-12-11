@@ -220,3 +220,19 @@ jobs:
           
           echo "worker_url=$WORKER_URL" >> $GITHUB_OUTPUT
           echo "✅ Setup completed."
+
+      - name: Register deployed release in CyberSMA Catalog
+        env:
+          RELEASE_SYNC_TOKEN: ${{ secrets.CYBERSMA_RELEASE_SYNC_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          test -n "$RELEASE_SYNC_TOKEN"
+          version="${RELEASE_TAG#mail-v}"
+          payload=$(jq -n --arg productCode cybersma-mail --arg version "$version" --arg tag "$RELEASE_TAG" \
+            --arg repositoryUrl "https://github.com/${GITHUB_REPOSITORY}" --arg changelog "$RELEASE_BODY" \
+            --arg releaseUrl "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}" \
+            '{productCode:$productCode,version:$version,tag:$tag,repositoryUrl:$repositoryUrl,changelog:$changelog,releaseUrl:$releaseUrl}')
+          curl --fail-with-body --silent --show-error -X POST \
+            -H 'Content-Type: application/json' -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" \
+            --data "$payload" https://cybersma.site/api/internal/catalog/releases/sync
