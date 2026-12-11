@@ -29,8 +29,8 @@ arbitrary receiving domain.
 
 ## Release synchronization
 
-- The Platform automatically reads the latest non-draft GitHub Release and
-  publishes the matching catalog release, including its immutable tag/ref and
+- The `release.published` workflow deploys the tag and then publishes that
+  exact release in the Platform catalog, including immutable tag/ref and
   changelog. Use one semantic version across the GitHub tag, Cloudflare
   deployment, `Release & Catalog`, `Dự án SaaS` and Portal Deployments.
 - After deployment, verify the Mail health/configuration contract and confirm
