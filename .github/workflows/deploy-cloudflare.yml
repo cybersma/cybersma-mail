@@ -38,6 +38,16 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name }}
 
+      - name: Check release policy
+        id: release-policy
+        env:
+          RELEASE_SYNC_TOKEN: ${{ secrets.CYBERSMA_RELEASE_SYNC_TOKEN }}
+        run: |
+          test -n "$RELEASE_SYNC_TOKEN"
+          mode=$(curl --fail --silent -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" "https://cybersma.site/api/internal/catalog/releases/policy?productCode=cybersma-mail" | jq -r .mode)
+          test "$mode" = auto -o "$mode" = manual
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
       - name: ⚙ Set up pnpm
         uses: pnpm/action-setup@v4.1.0
         with:
@@ -198,6 +208,7 @@ jobs:
 
       - name: 🚀 Start deployment
         id: deploy
+        if: steps.release-policy.outputs.mode == 'auto'
         working-directory: ./mail-worker
         run: |
           echo "🚀 Starting deployment..."
