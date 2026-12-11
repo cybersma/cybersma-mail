@@ -26,5 +26,15 @@ arbitrary receiving domain.
 - Never commit or print tokens, `.env`, `.dev.vars`, private keys, customer
   data or generated runtime state.
 - A normal GitHub push runs CI and is not itself a production deployment.
+
+## Release synchronization
+
+- Use one semantic version across the GitHub tag, Cloudflare deployment,
+  CyberSMA Platform `Release & Catalog`, Admin Console `Dự án SaaS` and Portal
+  Deployments. Register and publish the matching catalog release, including
+  the immutable tag/ref and changelog, before deploying the tag.
+- After deployment, verify the Mail health/configuration contract and confirm
+  all three Platform views show the same version. A runtime deployment without
+  a published catalog release is incomplete.
 - Do not modify the platform repository, customer infrastructure or GitHub
   settings unless the task explicitly requests that scope.
