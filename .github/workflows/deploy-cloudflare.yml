@@ -44,7 +44,7 @@ jobs:
           RELEASE_SYNC_TOKEN: ${{ secrets.CYBERSMA_RELEASE_SYNC_TOKEN }}
         run: |
           test -n "$RELEASE_SYNC_TOKEN"
-          mode=$(curl --fail --silent -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" "https://cybersma.site/api/internal/catalog/releases/policy?productCode=cybersma-mail" | jq -r .mode)
+          mode=$(curl --fail --silent -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" "https://cybersma.site/api/internal/catalog/releases/policy?productCode=cloud-mail" | jq -r .mode)
           test "$mode" = auto -o "$mode" = manual
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
@@ -240,7 +240,7 @@ jobs:
         run: |
           test -n "$RELEASE_SYNC_TOKEN"
           version="${RELEASE_TAG#mail-v}"
-          payload=$(jq -n --arg productCode cybersma-mail --arg version "$version" --arg tag "$RELEASE_TAG" \
+          payload=$(jq -n --arg productCode cloud-mail --arg version "$version" --arg tag "$RELEASE_TAG" \
             --arg repositoryUrl "https://github.com/${GITHUB_REPOSITORY}" --arg changelog "$RELEASE_BODY" \
             --arg releaseUrl "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}" \
             '{productCode:$productCode,version:$version,tag:$tag,repositoryUrl:$repositoryUrl,changelog:$changelog,releaseUrl:$releaseUrl}')
