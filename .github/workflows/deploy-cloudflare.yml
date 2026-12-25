@@ -44,7 +44,7 @@ jobs:
           RELEASE_SYNC_TOKEN: ${{ secrets.CYBERSMA_RELEASE_SYNC_TOKEN }}
         run: |
           test -n "$RELEASE_SYNC_TOKEN"
-          mode=$(curl --fail --silent -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" "https://cybersma.site/api/internal/catalog/releases/policy?productCode=cloud-mail" | jq -r .mode)
+          mode=$(curl --fail --silent -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" "https://cybersma.org/api/internal/catalog/releases/policy?productCode=cloud-mail" | jq -r .mode)
           test "$mode" = auto -o "$mode" = manual
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
 
@@ -246,4 +246,4 @@ jobs:
             '{productCode:$productCode,version:$version,tag:$tag,repositoryUrl:$repositoryUrl,changelog:$changelog,releaseUrl:$releaseUrl}')
           curl --fail-with-body --silent --show-error -X POST \
             -H 'Content-Type: application/json' -H "X-CyberSMA-Release-Token: $RELEASE_SYNC_TOKEN" \
-            --data "$payload" https://cybersma.site/api/internal/catalog/releases/sync
+            --data "$payload" https://cybersma.org/api/internal/catalog/releases/sync
